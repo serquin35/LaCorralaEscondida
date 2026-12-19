@@ -1,4 +1,4 @@
-import { cacheLife } from 'next/cache';
+import { cacheLife, cacheTag } from 'next/cache';
 import type { EventItem, EventType, TicketStatus } from '@/domain/types/Event';
 import type { Allergen, MenuCategory, MenuCategoryId, MenuItem } from '@/domain/types/Menu';
 import type { OpeningHours, VenueInfo } from '@/domain/types/Venue';
@@ -69,6 +69,7 @@ async function fetchSupabaseTable<T>(
 ): Promise<T[] | null> {
   'use cache';
   cacheLife('minutes');
+  cacheTag('corrala-content');
 
   try {
     const response = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
