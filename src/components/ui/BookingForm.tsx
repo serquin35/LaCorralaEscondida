@@ -43,7 +43,6 @@ export function BookingForm({ whatsappUrl }: BookingFormProps) {
   const [guests, setGuests] = useState(2);
   const [date, setDate] = useState('');
   const [time, setTime] = useState('21:00');
-  const [zonePreference, setZonePreference] = useState<'indiferente' | 'corrala' | 'barra'>('indiferente');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -65,10 +64,9 @@ export function BookingForm({ whatsappUrl }: BookingFormProps) {
           guests,
           date,
           time,
-          zonePreference,
           name,
           phone,
-          email: email || undefined,
+          email,
           notes: notes || undefined,
           website,
           privacyAccepted,
@@ -112,8 +110,9 @@ export function BookingForm({ whatsappUrl }: BookingFormProps) {
           Gracias, <strong className="text-foreground">{name}</strong>. Hemos
           registrado tu petición para <strong className="text-foreground">{guests} personas</strong>{' '}
           el <strong className="text-foreground">{date}</strong> a las{' '}
-          <strong className="text-foreground">{time} h</strong>. En breve te
-          confirmaremos disponibilidad.
+          <strong className="text-foreground">{time} h</strong>. Hemos enviado un
+          acuse de recibo a <strong className="text-foreground">{email}</strong> y en
+          breve te confirmaremos la disponibilidad por ese mismo correo.
         </p>
         {referenceId ? (
           <p className="font-mono text-xs text-primary">
@@ -203,36 +202,6 @@ export function BookingForm({ whatsappUrl }: BookingFormProps) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <span className={labelClassName}>Zona preferida</span>
-        <div className="grid grid-cols-3 gap-2">
-          {[
-            { id: 'indiferente', label: 'Indiferente' },
-            { id: 'corrala', label: 'Patio / Corrala' },
-            { id: 'barra', label: 'Zona barra' },
-          ].map((zone) => {
-            const active = zonePreference === zone.id;
-            return (
-              <button
-                key={zone.id}
-                type="button"
-                onClick={() =>
-                  setZonePreference(zone.id as 'indiferente' | 'corrala' | 'barra')
-                }
-                aria-pressed={active}
-                className={`border px-3 py-2 text-xs font-medium transition-colors ${
-                  active
-                    ? 'border-primary bg-secondary text-primary'
-                    : 'border-border bg-background text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {zone.label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <label htmlFor="booking-name" className={labelClassName}>
@@ -267,11 +236,12 @@ export function BookingForm({ whatsappUrl }: BookingFormProps) {
 
       <div className="flex flex-col gap-2">
         <label htmlFor="booking-email" className={labelClassName}>
-          Email (opcional, para confirmación)
+          Email (para enviarte la confirmación) *
         </label>
         <input
           id="booking-email"
           type="email"
+          required
           placeholder="tu@correo.es"
           value={email}
           onChange={(e) => setEmail(e.target.value)}

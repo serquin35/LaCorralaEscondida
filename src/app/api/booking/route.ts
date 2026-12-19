@@ -35,6 +35,7 @@ export async function POST(request: Request) {
   const kind = body.kind === 'group' ? 'group' : 'table';
   const name = typeof body.name === 'string' ? body.name.trim() : '';
   const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim() : '';
   const date = typeof body.date === 'string' ? body.date.trim() : '';
   const guests = Number(body.guests);
 
@@ -48,6 +49,14 @@ export async function POST(request: Request) {
   if (!phone || phone.length < 6) {
     return NextResponse.json(
       { ok: false, error: 'Por favor, indica un teléfono de contacto válido.' },
+      { status: 400 }
+    );
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    return NextResponse.json(
+      { ok: false, error: 'Por favor, indica un email válido para enviarte la confirmación.' },
       { status: 400 }
     );
   }
@@ -87,11 +96,11 @@ export async function POST(request: Request) {
     kind,
     name,
     phone,
-    email: typeof body.email === 'string' ? body.email.trim() || null : null,
+    email,
     date,
     time: typeof body.time === 'string' ? body.time.trim() : null,
     guests,
-    zonePreference: body.zonePreference ?? 'indiferente',
+    zonePreference: null,
     eventType: body.eventType ?? null,
     notes: typeof body.notes === 'string' ? body.notes.trim() : '',
     status: 'pending',
